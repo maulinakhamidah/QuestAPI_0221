@@ -50,4 +50,23 @@ class DetailViewModel(
             }
         }
     }
+
+    suspend fun hapusSatuSiswa(): Boolean {
+        return try {
+            val resp: Response<Void> = repositoryDataSiswa.hapusSatuSiswa(idSiswa)
+            if (resp.isSuccessful) {
+                println("Sukses Hapus Data : ${resp.message()}")
+                true
+            } else {
+                println("Gagal Hapus Data : ${resp.errorBody()?.string()}")
+                false
+            }
+        } catch (e: IOException) {
+            println("Error jaringan saat hapus data: ${e.message}")
+            false
+        } catch (e: HttpException) {
+            println("Error HTTP saat hapus data: ${e.message}")
+            false
+        }
+    }
 }
