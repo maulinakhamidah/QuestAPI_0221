@@ -9,7 +9,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.pam_12.uicontroller.route.DestinasiDetail
+import com.example.pam_12.uicontroller.route.DestinasiEdit
 import com.example.pam_12.view.DetailSiswaScreen
+import com.example.pam_12.view.EditSiswaScreen
 import com.example.pam_12.view.EntrySiswaScreen
 import com.example.pam_12.view.HomeScreen
 
@@ -47,6 +49,17 @@ fun PetaNavigasi(
                     navController.navigate("${DestinasiEdit.route}/$it")
                 },
                 navigateBack = { navController.navigateUp() }
+            )
+        }
+        composable(
+            route = DestinasiEdit.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiEdit.itemIdArg) {
+                type = NavType.IntType
+            })
+        ) {
+            EditSiswaScreen(
+                navigateBack = { navController.popBackStack() },
+                onNavigateUp = { navController.navigateUp() }
             )
         }
     }
