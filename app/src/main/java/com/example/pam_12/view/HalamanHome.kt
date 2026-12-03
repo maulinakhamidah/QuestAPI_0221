@@ -1,6 +1,5 @@
 package com.example.pam_12.view
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,10 +9,10 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -28,10 +27,15 @@ import com.example.pam_12.viewmodel.PenyediaViewModel
 @Composable
 fun HomeScreen(
     navigateToItemEntry: () -> Unit,
+    navigateToItemUpdate: (Int) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+
+    LaunchedEffect(Unit) {
+        viewModel.getSiswa()
+    }
 
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -57,6 +61,7 @@ fun HomeScreen(
         HomeStatus(
             homeUiState = viewModel.homeUiState,
             retryAction = { viewModel.getSiswa() },
+            onSiswaClick = { navigateToItemUpdate(it.id) },
             modifier = Modifier.padding(innerPadding)
         )
     }
@@ -66,6 +71,7 @@ fun HomeScreen(
 fun HomeStatus(
     homeUiState: HomeUiState,
     retryAction: () -> Unit,
+    onSiswaClick: (DataSiswa) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     when (homeUiState) {
@@ -78,6 +84,7 @@ fun HomeStatus(
             } else {
                 SiswaLayout(
                     dataSiswa = homeUiState.siswa,
+                    onSiswaClick = onSiswaClick,
                     modifier = modifier.fillMaxWidth()
                 )
             }
@@ -112,6 +119,7 @@ fun ErrorScreen(retryAction: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 fun SiswaLayout(
     dataSiswa: List<DataSiswa>,
+    onSiswaClick: (DataSiswa) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -122,7 +130,9 @@ fun SiswaLayout(
         items(dataSiswa) { siswa ->
             SiswaCard(
                 dataSiswa = siswa,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onSiswaClick(siswa) }
             )
         }
     }
