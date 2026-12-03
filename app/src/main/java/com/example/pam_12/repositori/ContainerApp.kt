@@ -4,6 +4,7 @@
 package com.example.pam_12.repositori
 
 import android.app.Application
+import android.os.Build
 import com.example.pam_12.apiservice.ServiceApiSiswa
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
@@ -15,18 +16,35 @@ interface ContainerApp {
 }
 
 class DefaultContainerApp : ContainerApp {
-    // Gunakan IP Wi-Fi laptop agar bisa diakses dari HP fisik maupun Emulator
-    private val baseurl = "http://192.168.1.9/umyTI/"
+    private fun isEmulator(): Boolean {
+        return (Build.FINGERPRINT.startsWith("generic")
+                || Build.FINGERPRINT.startsWith("unknown")
+                || Build.MODEL.contains("google_sdk")
+                || Build.MODEL.contains("Emulator")
+                || Build.MODEL.contains("Android SDK built for x86")
+                || Build.MANUFACTURER.contains("Genymotion")
+                || (Build.BRAND.startsWith("generic") && Build.DEVICE.startsWith("generic"))
+                || "google_sdk" == Build.PRODUCT
+                || Build.HARDWARE.contains("goldfish")
+                || Build.HARDWARE.contains("ranchu"))
+    }
+
+    // Emulator otomatis memakai 10.0.2.2; HP fisik memakai IP Wi-Fi laptop saat ini
+    private val baseurl = if (isEmulator()) {
+        "http://10.0.2.2/umyTI/"
+    } else {
+        "http://192.168.102.200/umyTI/"
+    }
+
+    private val json = Json {
+        ignoreUnknownKeys = true
+        prettyPrint = true
+        isLenient = true
+    }
 
     private val retrofit: Retrofit = Retrofit.Builder()
         .baseUrl(baseurl)
-        .addConverterFactory(
-            Json {
-                ignoreUnknownKeys = true
-                prettyPrint = true
-                isLenient = true
-            }.asConverterFactory("application/json".toMediaType())
-        )
+        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
 
     private val retrofitService: ServiceApiSiswa by lazy {
