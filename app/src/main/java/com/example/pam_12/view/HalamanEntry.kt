@@ -52,11 +52,13 @@ fun EntrySiswaScreen(
     ) { innerPadding ->
         EntrySiswaBody(
             uiStateSiswa = viewModel.uiStateSiswa,
+            errorMessage = viewModel.errorMessage,
             onSiswaValueChange = viewModel::updateUiState,
             onSaveClick = {
                 coroutineScope.launch {
-                    viewModel.insertSiswa()
-                    navigateBack()
+                    if (viewModel.insertSiswa()) {
+                        navigateBack()
+                    }
                 }
             },
             modifier = Modifier
@@ -72,7 +74,8 @@ fun EntrySiswaBody(
     uiStateSiswa: UIStateSiswa,
     onSiswaValueChange: (DetailSiswa) -> Unit,
     onSaveClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    errorMessage: String? = null
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -83,6 +86,13 @@ fun EntrySiswaBody(
             onValueChange = onSiswaValueChange,
             modifier = Modifier.fillMaxWidth()
         )
+        if (!errorMessage.isNullOrBlank()) {
+            Text(
+                text = errorMessage,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
         Button(
             onClick = onSaveClick,
             enabled = uiStateSiswa.isEntryValid,
