@@ -53,4 +53,24 @@ class EditViewModel(
             nama.isNotBlank() && alamat.isNotBlank() && telpon.isNotBlank()
         }
     }
+
+    suspend fun editSatuSiswa(): Boolean {
+        if (!validasiInput(uiStateSiswa.detailSiswa)) return false
+        return try {
+            val call: Response<Void> = repositoryDataSiswa.editSatuSiswa(
+                idSiswa,
+                uiStateSiswa.detailSiswa.toDataSiswa()
+            )
+            if (call.isSuccessful) {
+                errorMessage = null
+                true
+            } else {
+                errorMessage = "Gagal memperbarui data (HTTP ${call.code()})"
+                false
+            }
+        } catch (e: Exception) {
+            errorMessage = "Gagal terhubung ke server: ${e.message}"
+            false
+        }
+    }
 }
